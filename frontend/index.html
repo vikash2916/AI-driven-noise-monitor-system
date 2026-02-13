@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Noise Monitor</title>
+    <link rel="stylesheet" href="style.css">
+    <script>
+        // Check for authentication token
+        const token = localStorage.getItem('token');
+        if (!token) {
+            window.location.href = 'login.html';
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>AI Noise Pollution Monitor</h1>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <div id="connection-status" class="status-indicator">Connecting...</div>
+                <button id="logoutBtn" class="btn"
+                    style="padding: 5px 15px; width: auto; font-size: 14px;">Logout</button>
+            </div>
+        </header>
+
+        <main>
+            <div class="dashboard-grid">
+                <!-- Current Level Card -->
+                <div class="card current-level-card">
+                    <h2>Current Noise Level</h2>
+                    <div class="gauge-container">
+                        <div class="gauge-value" id="current-db">-- dB</div>
+                        <div class="gauge-label" id="current-status">Waiting for data...</div>
+                    </div>
+                </div>
+
+                <!-- Alert Card -->
+                <div class="card alert-card" id="alert-box">
+                    <h2>Status</h2>
+                    <p id="alert-message">System Normal</p>
+                </div>
+
+                <!-- History Chart -->
+                <div class="card chart-card">
+                    <h2>Noise History (Last 20 Readings)</h2>
+                    <canvas id="noiseChart"></canvas>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

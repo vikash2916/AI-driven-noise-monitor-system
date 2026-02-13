@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "@dotenvx/dotenvx-ops": "^0.30.3"
+  }
+}
