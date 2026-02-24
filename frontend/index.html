@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI Noise Monitor</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
     <script>
         // Check for authentication token
         const token = localStorage.getItem('token');
@@ -17,17 +19,49 @@
 </head>
 
 <body>
-    <div class="container">
-        <header>
-            <h1>AI Noise Pollution Monitor</h1>
-            <div style="display: flex; align-items: center; gap: 15px;">
-                <div id="connection-status" class="status-indicator">Connecting...</div>
-                <button id="logoutBtn" class="btn"
-                    style="padding: 5px 15px; width: auto; font-size: 14px;">Logout</button>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Noise Monitor</h2>
             </div>
-        </header>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-link active">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="analytics.html" class="nav-link">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Analytics</span>
+                </a>
+                <a href="map.html" class="nav-link">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Hardware Map</span>
+                </a>
+                <a href="profile.html" class="nav-link">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </a>
+                <a href="settings.html" class="nav-link">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
 
-        <main>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="logoutBtn" class="nav-link"
+                    style="background: none; border: none; cursor: pointer; width: 100%;">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h1>Dashboard</h1>
+                <div id="connection-status" class="status-indicator">Connecting...</div>
+            </header>
+
             <div class="dashboard-grid">
                 <!-- Current Level Card -->
                 <div class="card current-level-card">
@@ -48,6 +82,25 @@
                 <div class="card chart-card">
                     <h2>Noise History (Last 20 Readings)</h2>
                     <canvas id="noiseChart"></canvas>
+                </div>
+
+                <!-- Hardware Map Preview Card -->
+                <div class="card map-preview-card" style="grid-column: 1 / -1; margin-top: 20px;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h2><i class="fas fa-map-marker-alt" style="color: #e74c3c;"></i> Hardware Sensor Locations</h2>
+                        <a href="map.html" class="btn" style="width: auto; padding: 8px 20px;">View Interactive Map</a>
+                    </div>
+                    <div
+                        style="position: relative; height: 300px; background: #eaeff2; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 1px dashed #cbd5e0;">
+                        <div style="text-align: center; color: #718096;">
+                            <i class="fas fa-map-marked-alt"
+                                style="font-size: 3rem; margin-bottom: 10px; display: block;"></i>
+                            <p style="font-weight: 600; margin-bottom: 5px;">Map Preview Ready</p>
+                            <p style="font-size: 0.9em;">Click the button above to view real-time sensor locations
+                                across India.</p>
+                        </div>
+                    </div>
                 </div>
 
             </div>

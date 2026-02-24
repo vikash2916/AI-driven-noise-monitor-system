@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hardware Map - AI Noise Monitor</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        // Check for authentication token
+        const token = localStorage.getItem('token');
+        if (!token) {
+            window.location.href = 'login.html';
+        }
+    </script>
+</head>
+
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Noise Monitor</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-link">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="analytics.html" class="nav-link">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Analytics</span>
+                </a>
+                <a href="map.html" class="nav-link active">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Hardware Map</span>
+                </a>
+                <a href="profile.html" class="nav-link">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </a>
+                <a href="settings.html" class="nav-link">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+
+            </nav>
+            <div class="sidebar-footer">
+                <button id="logoutBtn" class="nav-link"
+                    style="background: none; border: none; cursor: pointer; width: 100%;">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h1><i class="fas fa-satellite-dish" style="color: #3498db; margin-right: 10px;"></i>Hardware Sensor
+                    Network — India</h1>
+                <div class="map-stats">
+                    <span class="map-stat-badge active-badge">
+                        <i class="fas fa-circle"></i> <span id="activeCount">9</span> Active
+                    </span>
+                    <span class="map-stat-badge maintenance-badge">
+                        <i class="fas fa-tools"></i> <span id="maintCount">1</span> Maintenance
+                    </span>
+                </div>
+            </header>
+
+            <!-- Legend -->
+            <div class="map-legend-bar">
+                <div class="legend-item">
+                    <span class="legend-dot" style="background:#27ae60;"></span> Active Sensor
+                </div>
+                <div class="legend-item">
+                    <span class="legend-dot" style="background:#f39c12;"></span> Maintenance
+                </div>
+                <div class="legend-item">
+                    <span class="legend-dot" style="background:#e74c3c;"></span> Offline
+                </div>
+                <div class="legend-item" style="margin-left: auto; font-size: 0.85em; color: #aaa;">
+                    <i class="fas fa-info-circle"></i> Click a marker for details
+                </div>
+            </div>
+
+            <!-- Map Container -->
+            <div class="card map-card">
+                <div id="map"></div>
+            </div>
+
+            <!-- Sensor Table -->
+            <div class="card" style="margin-top: 20px;">
+                <h2 style="margin-bottom: 15px;"><i class="fas fa-list"></i> Sensor Registry</h2>
+                <div style="overflow-x: auto;">
+                    <table class="sensor-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Sensor Name</th>
+                                <th>City</th>
+                                <th>State</th>
+                                <th>Coordinates</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sensorTableBody">
+                            <!-- Filled by map.js -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Google Maps API — replace YOUR_GOOGLE_MAPS_API_KEY with your actual key -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initMap" async defer>
+    </script>
+    <script src="map.js"></script>
+</body>
+
+</html>

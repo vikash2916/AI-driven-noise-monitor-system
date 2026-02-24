@@ -16,10 +16,23 @@ const noiseChart = new Chart(ctx, {
     data: chartsData,
     options: {
         responsive: true,
+        plugins: {
+            legend: {
+                labels: {
+                    color: '#333'
+                }
+            }
+        },
         scales: {
+            x: {
+                ticks: { color: '#333' },
+                grid: { color: '#ddd' }
+            },
             y: {
                 beginAtZero: true,
-                suggestedMax: 100
+                suggestedMax: 100,
+                ticks: { color: '#333' },
+                grid: { color: '#ddd' }
             }
         }
     }
@@ -122,3 +135,5 @@ if (logoutBtn) {
         window.location.href = 'login.html';
     });
 }
+
+
