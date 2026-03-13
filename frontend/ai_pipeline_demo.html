@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Processing Pipeline Demo — Noise Monitor</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --bg: #0a0f1e;
+            --surface: #111827;
+            --surface2: #1a2236;
+            --border: #1f2d47;
+            --accent: #6366f1;
+            --accent2: #22d3ee;
+            --green: #10b981;
+            --yellow: #f59e0b;
+            --red: #ef4444;
+            --text: #e2e8f0;
+            --muted: #64748b;
+            --radius: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        /* ── Header ── */
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #6366f1, #22d3ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: var(--muted);
+            margin-top: 6px;
+            font-size: 0.92rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            color: #a5b4fc;
+            border-radius: 999px;
+            padding: 4px 14px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            margin-top: 10px;
+            text-transform: uppercase;
+        }
+
+        /* ── Controls ── */
+        .controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .controls label {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .controls input[type=range] {
+            width: 160px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        #levelDisplay {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--accent2);
+            min-width: 70px;
+            text-align: center;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border-radius: 8px;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1, #818cf8);
+            color: white;
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 28px rgba(99, 102, 241, 0.6);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--surface2);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-auto {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-auto.running {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        /* ── Pipeline ── */
+        .pipeline-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .step-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .step-card.active {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
+        }
+
+        .step-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .step-card.active::before {
+            opacity: 1;
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #6366f1, #22d3ee);
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .step-title {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 12px;
+        }
+
+        .step-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--text);
+            line-height: 1.2;
+        }
+
+        .step-sub {
+            margin-top: 6px;
+            font-size: 0.8rem;
+            color: var(--muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .pill {
+            display: inline-block;
+            border-radius: 999px;
+            padding: 2px 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+
+        .pill-low {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+        }
+
+        .pill-medium {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fcd34d;
+        }
+
+        .pill-high {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+        }
+
+        .pill-anomaly {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .pill-ok {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+        }
+
+        /* Severity bar */
+        .severity-bar-wrap {
+            background: var(--surface2);
+            border-radius: 99px;
+            height: 6px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .severity-bar {
+            height: 100%;
+            border-radius: 99px;
+            transition: width 0.5s ease;
+            background: linear-gradient(90deg, #10b981, #f59e0b, #ef4444);
+        }
+
+        /* ── Live feed ── */
+        .feed-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 28px;
+        }
+
+        .feed-section h2 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--muted);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        .feed-log {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--text);
+            background: #060c1a;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+            height: 200px;
+            overflow-y: auto;
+            line-height: 1.7;
+            scroll-behavior: smooth;
+        }
+
+        .log-ts {
+            color: var(--muted);
+        }
+
+        .log-ok {
+            color: var(--green);
+        }
+
+        .log-warn {
+            color: var(--yellow);
+        }
+
+        .log-err {
+            color: var(--red);
+        }
+
+        .log-info {
+            color: var(--accent2);
+        }
+
+        /* ── Stats row ── */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .stat-val {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-top: 4px;
+            background: linear-gradient(135deg, #6366f1, #22d3ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ── Raw JSON viewer ── */
+        .json-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+        }
+
+        .json-section h2 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--muted);
+            margin-bottom: 14px;
+        }
+
+        #jsonOut {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+            background: #060c1a;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+            overflow: auto;
+            max-height: 340px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            color: #a5f3fc;
+        }
+
+        /* ── Loading shimmer ── */
+        @keyframes shimmer {
+            0% {
+                opacity: 0.4;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0.4;
+            }
+        }
+
+        .loading {
+            animation: shimmer 1s infinite;
+            color: var(--muted) !important;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 600px) {
+            body {
+                padding: 14px;
+            }
+
+            .header h1 {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ══ Header ══════════════════════════════════════════ -->
+    <div class="header">
+        <h1>🧠 AI Processing Pipeline Demo</h1>
+        <p>Real-time demonstration of the complete AI noise analysis pipeline</p>
+        <div class="badge">AI Noise Monitor System</div>
+    </div>
+
+    <!-- ══ Controls ════════════════════════════════════════ -->
+    <div class="controls">
+        <label>Noise Level:</label>
+        <input type="range" id="levelSlider" min="0" max="100" value="55" oninput="updateDisplay(this.value)" />
+        <div id="levelDisplay">55.00 dB</div>
+        <button class="btn btn-primary" onclick="runPipeline()">▶ Run Pipeline</button>
+        <button class="btn btn-auto" id="autoBtn" onclick="toggleAuto()">⚡ Auto Mode</button>
+        <button class="btn btn-secondary" onclick="clearAll()">🗑 Clear</button>
+    </div>
+
+    <!-- ══ Pipeline Steps ═══════════════════════════════════ -->
+    <div class="pipeline-grid">
+
+        <div class="step-card" id="step1">
+            <div class="step-number">1</div>
+            <div class="step-title">📡 Sensor Input</div>
+            <div class="step-value" id="s1-level">—</div>
+            <div class="step-sub" id="s1-loc">—</div>
+        </div>
+
+        <div class="step-card" id="step2">
+            <div class="step-number">2</div>
+            <div class="step-title">🔖 Classification</div>
+            <div class="step-value" id="s2-label">—</div>
+            <div class="step-sub" id="s2-conf">confidence: —</div>
+        </div>
+
+        <div class="step-card" id="step3">
+            <div class="step-number">3</div>
+            <div class="step-title">⚠️ Anomaly Detection</div>
+            <div class="step-value" id="s3-status">—</div>
+            <div class="step-sub" id="s3-z">z-score: —</div>
+            <div class="step-sub" style="margin-top:8px;">Severity</div>
+            <div class="severity-bar-wrap">
+                <div class="severity-bar" id="s3-bar" style="width:0%"></div>
+            </div>
+            <div class="step-sub" id="s3-sev">—</div>
+        </div>
+
+        <div class="step-card" id="step4">
+            <div class="step-number">4</div>
+            <div class="step-title">📈 Trend Analysis</div>
+            <div class="step-value" id="s4-trend">—</div>
+            <div class="step-sub" id="s4-slope">slope: —</div>
+        </div>
+
+        <div class="step-card" id="step5">
+            <div class="step-number">5</div>
+            <div class="step-title">🔮 Prediction</div>
+            <div class="step-value" id="s5-pred">—</div>
+            <div class="step-sub">predicted next reading</div>
+        </div>
+
+        <div class="step-card" id="step6">
+            <div class="step-number">6</div>
+            <div class="step-title">💡 Recommendation</div>
+            <div class="step-value" style="font-size:0.95rem; font-family:'Inter',sans-serif;" id="s6-rec">—</div>
+        </div>
+
+        <div class="step-card" id="step7">
+            <div class="step-number">7</div>
+            <div class="step-title">✅ Stored & Returned</div>
+            <div class="step-value" id="s7-status">—</div>
+            <div class="step-sub" id="s7-msg">—</div>
+        </div>
+
+    </div>
+
+    <!-- ══ Stats Row ════════════════════════════════════════ -->
+    <div class="stats-row" id="statsRow">
+        <div class="stat-card">
+            <div class="stat-label">Total Readings</div>
+            <div class="stat-val" id="st-total">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Avg Level (dB)</div>
+            <div class="stat-val" id="st-avg">—</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Max Level (dB)</div>
+            <div class="stat-val" id="st-max">—</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Anomaly Rate</div>
+            <div class="stat-val" id="st-anom">—</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Low / Med / High</div>
+            <div class="stat-val" id="st-dist" style="font-size:1rem;">—</div>
+        </div>
+    </div>
+
+    <!-- ══ Live Console ══════════════════════════════════════ -->
+    <div class="feed-section">
+        <h2><span class="dot"></span> Pipeline Console</h2>
+        <div class="feed-log" id="feedLog">
+            <span class="log-info">▶ Ready. Press "Run Pipeline" or enable Auto Mode.</span><br />
+        </div>
+    </div>
+
+    <!-- ══ Raw API Response ══════════════════════════════════ -->
+    <div class="json-section">
+        <h2>📦 Raw API Response (/api/ai/pipeline-demo)</h2>
+        <pre id="jsonOut">// Response will appear here after running the pipeline...</pre>
+    </div>
+
+    <script>
+        const BASE = '';  // same origin — served by Express
+        let autoTimer = null;
+        let runCount = 0;
+
+        function updateDisplay(val) {
+            document.getElementById('levelDisplay').textContent = parseFloat(val).toFixed(2) + ' dB';
+        }
+
+        function log(msg, cls = '') {
+            const el = document.getElementById('feedLog');
+            const ts = new Date().toLocaleTimeString();
+            el.innerHTML += `<span class="log-ts">[${ts}]</span> <span class="${cls}">${msg}</span><br/>`;
+            el.scrollTop = el.scrollHeight;
+        }
+
+        function setStep(id, active = true) {
+            document.querySelectorAll('.step-card').forEach(c => c.classList.remove('active'));
+            if (active && id) document.getElementById(id).classList.add('active');
+        }
+
+        async function runPipeline() {
+            const level = parseFloat(document.getElementById('levelSlider').value).toFixed(2);
+            runCount++;
+            log(`── Run #${runCount} starting (level=${level} dB) ──`, 'log-info');
+
+            // Step 1 animate
+            setStep('step1');
+            document.getElementById('s1-level').textContent = level + ' dB';
+            document.getElementById('s1-loc').textContent = 'Demo Sensor';
+            await delay(200);
+
+            try {
+                log(`Calling GET /api/ai/pipeline-demo?level=${level} ...`);
+                const res = await fetch(`${BASE}/api/ai/pipeline-demo?level=${level}`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const json = await res.json();
+
+                log('Response received ✅', 'log-ok');
+                document.getElementById('jsonOut').textContent = JSON.stringify(json, null, 2);
+
+                const steps = json.pipeline;
+
+                // Step 2 — Classification
+                setStep('step2');
+                const cls = steps[1].result;
+                const clsLabel = cls.label;
+                document.getElementById('s2-label').innerHTML =
+                    `<span class="pill pill-${clsLabel.toLowerCase()}">${clsLabel}</span>`;
+                document.getElementById('s2-conf').textContent = `confidence: ${(cls.confidence * 100).toFixed(1)}%`;
+                log(`[2] Classification → ${clsLabel} (${(cls.confidence * 100).toFixed(1)}% confidence)`, 'log-ok');
+                await delay(200);
+
+                // Step 3 — Anomaly
+                setStep('step3');
+                const anom = steps[2].result;
+                document.getElementById('s3-status').innerHTML = anom.detected
+                    ? `<span class="pill pill-anomaly">⚠️ ANOMALY</span>`
+                    : `<span class="pill pill-ok">✅ Normal</span>`;
+                document.getElementById('s3-z').textContent = `z-score: ${anom.z_score}`;
+                document.getElementById('s3-sev').textContent = `severity: ${anom.severity}/100`;
+                document.getElementById('s3-bar').style.width = anom.severity + '%';
+                log(`[3] Anomaly → ${anom.detected ? 'DETECTED ⚠️' : 'None'} (z=${anom.z_score}, sev=${anom.severity})`,
+                    anom.detected ? 'log-warn' : 'log-ok');
+                await delay(200);
+
+                // Step 4 — Trend
+                setStep('step4');
+                const trend = steps[3].result;
+                const trendIcons = { increasing: '📈', decreasing: '📉', stable: '➡️' };
+                document.getElementById('s4-trend').textContent = `${trendIcons[trend.direction] || ''} ${trend.direction}`;
+                document.getElementById('s4-slope').textContent = `slope: ${trend.slope}`;
+                log(`[4] Trend → ${trend.direction} (slope: ${trend.slope})`, 'log-ok');
+                await delay(200);
+
+                // Step 5 — Prediction
+                setStep('step5');
+                const pred = steps[4].result;
+                document.getElementById('s5-pred').textContent = (pred.next_reading_db ?? '—') + ' dB';
+                log(`[5] Prediction → next ~${pred.next_reading_db} dB`, 'log-ok');
+                await delay(200);
+
+                // Step 6 — Recommendation
+                setStep('step6');
+                const rec = steps[5].result;
+                document.getElementById('s6-rec').textContent = rec.text;
+                log(`[6] Recommendation → "${rec.text.slice(0, 60)}..."`, 'log-ok');
+                await delay(200);
+
+                // Step 7 — Store
+                setStep('step7');
+                document.getElementById('s7-status').textContent = '✅ Success';
+                document.getElementById('s7-msg').textContent = 'Response returned to client';
+                log(`[7] Pipeline complete. Result returned ✅`, 'log-ok');
+
+                // Refresh stats
+                await refreshStats();
+
+            } catch (err) {
+                log(`❌ Error: ${err.message}`, 'log-err');
+                document.getElementById('jsonOut').textContent = `// Error: ${err.message}\n// Is the backend server running on port 5000?`;
+            }
+        }
+
+        async function refreshStats() {
+            try {
+                const res = await fetch(`${BASE}/api/ai/stats`);
+                const json = await res.json();
+                const d = json.data;
+                if (!d) return;
+                document.getElementById('st-total').textContent = d.total_readings;
+                document.getElementById('st-avg').textContent = d.avg_level_db;
+                document.getElementById('st-max').textContent = d.max_level_db;
+                document.getElementById('st-anom').textContent = d.anomaly_rate;
+                const c = d.classification_counts;
+                document.getElementById('st-dist').textContent = `${c.Low} / ${c.Medium} / ${c.High}`;
+            } catch (e) { /* silently ignore */ }
+        }
+
+        function toggleAuto() {
+            const btn = document.getElementById('autoBtn');
+            if (autoTimer) {
+                clearInterval(autoTimer);
+                autoTimer = null;
+                btn.textContent = '⚡ Auto Mode';
+                btn.classList.remove('running');
+                log('Auto mode stopped.', 'log-warn');
+            } else {
+                btn.textContent = '⏹ Stop Auto';
+                btn.classList.add('running');
+                log('Auto mode started (every 2.5s)...', 'log-info');
+                autoTimer = setInterval(() => {
+                    // Randomize slider each tick
+                    const rnd = (Math.random() * 90 + 10).toFixed(0);
+                    document.getElementById('levelSlider').value = rnd;
+                    updateDisplay(rnd);
+                    runPipeline();
+                }, 2500);
+            }
+        }
+
+        function clearAll() {
+            document.getElementById('feedLog').innerHTML =
+                '<span class="log-info">▶ Cleared. Ready.</span><br/>';
+            document.getElementById('jsonOut').textContent = '// Response will appear here...';
+            ['step1', 'step2', 'step3', 'step4', 'step5', 'step6', 'step7'].forEach(id => {
+                document.getElementById(id).classList.remove('active');
+            });
+            document.getElementById('s3-bar').style.width = '0%';
+            ['s1-level', 's1-loc', 's2-label', 's2-conf', 's3-status', 's3-z', 's3-sev',
+                's4-trend', 's4-slope', 's5-pred', 's6-rec', 's7-status', 's7-msg'].forEach(id => {
+                    document.getElementById(id).textContent = '—';
+                });
+            runCount = 0;
+        }
+
+        function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+        // Kick off initial stats
+        refreshStats();
+    </script>
+</body>
+
+</html>

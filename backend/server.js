@@ -33,6 +33,7 @@ mongoose.connect(mongoURI).then(() => {
 app.use('/api', noiseRoutes);
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/user', require('./routes/userRoutes'));
+app.use('/api/ai', require('./routes/aiRoutes'));
 
 // Start Server
 app.listen(PORT, () => {
