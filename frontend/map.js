@@ -1,257 +1,272 @@
-// ============================================================
-// AI Noise Monitor — Hardware Map
-// Displays sensor fixing points across India using Google Maps
-// ============================================================
+/**
+ * map.js — AI Zone Map using Leaflet.js
+ * Free, open-source maps — no API key required.
+ * Displays AI-monitored noise zones across India with live noise simulation.
+ */
 
-// --- Sensor Data ---
-const sensorLocations = [
-    {
-        id: 'SNS-001',
-        name: 'Delhi Central Sensor',
-        city: 'New Delhi',
-        state: 'Delhi',
-        lat: 28.6139,
-        lng: 77.2090,
-        status: 'Active',
-        noiseLevel: '72 dB',
-        installedOn: '2024-06-01'
-    },
-    {
-        id: 'SNS-002',
-        name: 'Mumbai Harbour Sensor',
-        city: 'Mumbai',
-        state: 'Maharashtra',
-        lat: 19.0760,
-        lng: 72.8777,
-        status: 'Active',
-        noiseLevel: '78 dB',
-        installedOn: '2024-06-15'
-    },
-    {
-        id: 'SNS-003',
-        name: 'Chennai Marina Sensor',
-        city: 'Chennai',
-        state: 'Tamil Nadu',
-        lat: 13.0827,
-        lng: 80.2707,
-        status: 'Active',
-        noiseLevel: '65 dB',
-        installedOn: '2024-07-01'
-    },
-    {
-        id: 'SNS-004',
-        name: 'Kolkata Howrah Sensor',
-        city: 'Kolkata',
-        state: 'West Bengal',
-        lat: 22.5726,
-        lng: 88.3639,
-        status: 'Active',
-        noiseLevel: '70 dB',
-        installedOn: '2024-07-10'
-    },
-    {
-        id: 'SNS-005',
-        name: 'Bengaluru Tech Sensor',
-        city: 'Bengaluru',
-        state: 'Karnataka',
-        lat: 12.9716,
-        lng: 77.5946,
-        status: 'Active',
-        noiseLevel: '68 dB',
-        installedOn: '2024-07-20'
-    },
-    {
-        id: 'SNS-006',
-        name: 'Hyderabad HITEC Sensor',
-        city: 'Hyderabad',
-        state: 'Telangana',
-        lat: 17.3850,
-        lng: 78.4867,
-        status: 'Active',
-        noiseLevel: '66 dB',
-        installedOn: '2024-08-01'
-    },
-    {
-        id: 'SNS-007',
-        name: 'Ahmedabad Sabarmati Sensor',
-        city: 'Ahmedabad',
-        state: 'Gujarat',
-        lat: 23.0225,
-        lng: 72.5714,
-        status: 'Active',
-        noiseLevel: '63 dB',
-        installedOn: '2024-08-10'
-    },
-    {
-        id: 'SNS-008',
-        name: 'Pune Shivajinagar Sensor',
-        city: 'Pune',
-        state: 'Maharashtra',
-        lat: 18.5204,
-        lng: 73.8567,
-        status: 'Maintenance',
-        noiseLevel: '--',
-        installedOn: '2024-08-20'
-    },
-    {
-        id: 'SNS-009',
-        name: 'Jaipur Pink City Sensor',
-        city: 'Jaipur',
-        state: 'Rajasthan',
-        lat: 26.9124,
-        lng: 75.7873,
-        status: 'Active',
-        noiseLevel: '60 dB',
-        installedOn: '2024-09-01'
-    },
-    {
-        id: 'SNS-010',
-        name: 'Lucknow Hazratganj Sensor',
-        city: 'Lucknow',
-        state: 'Uttar Pradesh',
-        lat: 26.8467,
-        lng: 80.9462,
-        status: 'Active',
-        noiseLevel: '67 dB',
-        installedOn: '2024-09-15'
-    }
+// ── AI Zone Data ─────────────────────────────────────────
+const zoneData = [
+    { id: 'AIZ-001', name: 'Delhi Urban Zone',        city: 'New Delhi',  state: 'Delhi',         lat: 28.6139, lng: 77.2090, baseNoise: 72, zoneType: 'Urban'       },
+    { id: 'AIZ-002', name: 'Mumbai Coastal Zone',     city: 'Mumbai',     state: 'Maharashtra',   lat: 19.0760, lng: 72.8777, baseNoise: 78, zoneType: 'Coastal'     },
+    { id: 'AIZ-003', name: 'Chennai Marina Zone',     city: 'Chennai',    state: 'Tamil Nadu',    lat: 13.0827, lng: 80.2707, baseNoise: 65, zoneType: 'Residential' },
+    { id: 'AIZ-004', name: 'Kolkata Howrah Zone',     city: 'Kolkata',    state: 'West Bengal',   lat: 22.5726, lng: 88.3639, baseNoise: 70, zoneType: 'Urban'       },
+    { id: 'AIZ-005', name: 'Bengaluru Tech Zone',     city: 'Bengaluru',  state: 'Karnataka',     lat: 12.9716, lng: 77.5946, baseNoise: 68, zoneType: 'Urban'       },
+    { id: 'AIZ-006', name: 'Hyderabad HITEC Zone',    city: 'Hyderabad',  state: 'Telangana',     lat: 17.3850, lng: 78.4867, baseNoise: 66, zoneType: 'Urban'       },
+    { id: 'AIZ-007', name: 'Ahmedabad Industrial',    city: 'Ahmedabad',  state: 'Gujarat',       lat: 23.0225, lng: 72.5714, baseNoise: 80, zoneType: 'Industrial'  },
+    { id: 'AIZ-008', name: 'Pune Residential Zone',  city: 'Pune',       state: 'Maharashtra',   lat: 18.5204, lng: 73.8567, baseNoise: 58, zoneType: 'Residential' },
+    { id: 'AIZ-009', name: 'Jaipur Heritage Zone',   city: 'Jaipur',     state: 'Rajasthan',     lat: 26.9124, lng: 75.7873, baseNoise: 60, zoneType: 'Urban'       },
+    { id: 'AIZ-010', name: 'Lucknow Central Zone',   city: 'Lucknow',    state: 'Uttar Pradesh', lat: 26.8467, lng: 80.9462, baseNoise: 67, zoneType: 'Urban'       },
 ];
 
-// --- Status colour mapping ---
-const STATUS_COLORS = {
-    'Active': '#27ae60',
-    'Maintenance': '#f39c12',
-    'Offline': '#e74c3c'
-};
+// Track live noise levels and markers
+const liveNoise  = {};
+const markerRefs = {};
+let leafletMap   = null;
 
-// --- Map initialisation (called by Google Maps API) ---
-function initMap() {
-    const indiaCenter = { lat: 22.5, lng: 80.5 };
+// ── Noise level → colour ──────────────────────────────────
+function noiseColor(db) {
+    if (db < 50) return '#10b981'; // green
+    if (db < 65) return '#3b82f6'; // blue
+    if (db < 75) return '#f59e0b'; // yellow
+    if (db < 85) return '#f97316'; // orange
+    return '#ef4444';              // red
+}
 
+function noiseStatus(db) {
+    if (db < 50) return 'Low';
+    if (db < 65) return 'Moderate';
+    if (db < 75) return 'High';
+    if (db < 85) return 'Very High';
+    return 'Critical';
+}
 
+// ── Simulate live noise for each zone ────────────────────
+function simulateLiveNoise() {
+    const hour = new Date().getHours();
+    const isRush = (hour >= 7 && hour <= 9) || (hour >= 17 && hour <= 20);
+    const factor = isRush ? 1.15 : (hour >= 0 && hour < 5) ? 0.65 : 1.0;
 
-    const mapOptions = {
-        center: indiaCenter,
+    zoneData.forEach(zone => {
+        const prev = liveNoise[zone.id] || zone.baseNoise;
+        const noise = (Math.random() - 0.5) * 8;
+        const raw   = zone.baseNoise * factor + noise;
+        // Smooth with previous value
+        liveNoise[zone.id] = Math.round(Math.max(20, Math.min(108, raw * 0.7 + prev * 0.3)) * 10) / 10;
+    });
+}
+
+// ── Custom Leaflet SVG marker ─────────────────────────────
+function makeIcon(color) {
+    const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="30" height="42" viewBox="0 0 30 42">
+        <defs>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="2" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <ellipse cx="15" cy="40" rx="8" ry="3" fill="rgba(0,0,0,0.25)"/>
+        <path d="M15 2 C8 2 3 7.5 3 14.5 C3 24 15 38 15 38 C15 38 27 24 27 14.5 C27 7.5 22 2 15 2Z"
+              fill="${color}" filter="url(#glow)" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/>
+        <circle cx="15" cy="14" r="5" fill="rgba(255,255,255,0.9)"/>
+      </svg>`;
+    return L.divIcon({
+        html: svg,
+        className: '',
+        iconSize: [30, 42],
+        iconAnchor: [15, 42],
+        popupAnchor: [0, -40],
+    });
+}
+
+// ── Build popup HTML ──────────────────────────────────────
+function buildPopup(zone, db) {
+    const color  = noiseColor(db);
+    const status = noiseStatus(db);
+    const barPct = Math.round((db / 110) * 100);
+
+    return `
+    <div style="font-family:'Inter',sans-serif;min-width:220px;padding:4px;">
+      <div style="font-weight:800;font-size:1rem;color:#f0f6ff;margin-bottom:8px;display:flex;align-items:center;gap:8px;">
+        <span style="color:${color};font-size:1.2em;">●</span> ${zone.name}
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+        <div>
+          <div style="font-size:0.7rem;color:#8faabf;text-transform:uppercase;letter-spacing:0.08em;">Zone ID</div>
+          <div style="font-size:0.82rem;color:#06b6d4;font-weight:700;">${zone.id}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:0.7rem;color:#8faabf;text-transform:uppercase;letter-spacing:0.08em;">Type</div>
+          <div style="font-size:0.82rem;color:#f0f6ff;font-weight:600;">${zone.zoneType}</div>
+        </div>
+      </div>
+      <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:10px;margin-bottom:10px;">
+        <div style="font-size:0.7rem;color:#8faabf;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">🔊 Live AI Noise Level</div>
+        <div style="font-size:1.8rem;font-weight:900;color:${color};line-height:1;">${db} <span style="font-size:0.9rem;font-weight:400;">dB</span></div>
+        <div style="background:rgba(255,255,255,0.08);border-radius:4px;height:6px;margin-top:8px;overflow:hidden;">
+          <div style="width:${barPct}%;height:100%;background:${color};border-radius:4px;transition:width 0.4s;"></div>
+        </div>
+        <div style="font-size:0.75rem;color:${color};font-weight:700;margin-top:5px;">${status}</div>
+      </div>
+      <div style="display:flex;gap:8px;font-size:0.78rem;color:#8faabf;">
+        <div><i style="color:#3b82f6;margin-right:4px;" class="fas fa-location-dot"></i>${zone.city}, ${zone.state}</div>
+      </div>
+    </div>`;
+}
+
+// ── Initialize Leaflet map ────────────────────────────────
+function initLeafletMap() {
+    // First simulate noise
+    simulateLiveNoise();
+
+    // Create map centered on India
+    leafletMap = L.map('map', {
+        center: [22.5, 80.0],
         zoom: 5,
-        mapTypeId: 'roadmap',
-        styles: [],
-        mapTypeControl: true,
-        fullscreenControl: true,
-        streetViewControl: false,
-        zoomControlOptions: {
-            position: google.maps.ControlPosition.RIGHT_CENTER
-        }
-    };
+        zoomControl: true,
+        attributionControl: true,
+    });
 
-    const map = new google.maps.Map(document.getElementById('map'), mapOptions);
-
-    // Store reference globally so dark mode toggle can update it
-    window._noiseMap = map;
+    // Dark tile layer (CartoDB Dark Matter — free, no key)
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · © <a href="https://carto.com/">CARTO</a>',
+        subdomains: 'abcd',
+        maxZoom: 19
+    }).addTo(leafletMap);
 
     // Place markers
-    sensorLocations.forEach((sensor, index) => {
-        placeMarker(map, sensor, index);
+    zoneData.forEach(zone => {
+        const db    = liveNoise[zone.id];
+        const color = noiseColor(db);
+        const icon  = makeIcon(color);
+
+        const marker = L.marker([zone.lat, zone.lng], { icon })
+            .addTo(leafletMap)
+            .bindPopup(buildPopup(zone, db), {
+                maxWidth: 260,
+                className: 'ai-zone-popup'
+            });
+
+        markerRefs[zone.id] = marker;
     });
 
-    // Populate sensor table
-    buildSensorTable();
+    // Build table
+    buildTable();
+
+    // Update noise levels and markers every 3 seconds
+    setInterval(() => {
+        simulateLiveNoise();
+        updateMarkers();
+        updateTable();
+    }, 3000);
 }
 
-// --- Place an individual marker with InfoWindow ---
-function placeMarker(map, sensor, index) {
-    const color = STATUS_COLORS[sensor.status] || '#95a5a6';
+// ── Update marker icons on noise change ──────────────────
+function updateMarkers() {
+    zoneData.forEach(zone => {
+        const db     = liveNoise[zone.id];
+        const color  = noiseColor(db);
+        const marker = markerRefs[zone.id];
+        if (!marker) return;
 
-    // Custom SVG pin
-    const svgMarker = {
-        path: 'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z',
-        fillColor: color,
-        fillOpacity: 1,
-        strokeWeight: 1.5,
-        strokeColor: '#fff',
-        rotation: 0,
-        scale: 1.8,
-        anchor: new google.maps.Point(12, 22)
-    };
+        marker.setIcon(makeIcon(color));
 
-    const marker = new google.maps.Marker({
-        position: { lat: sensor.lat, lng: sensor.lng },
-        map: map,
-        title: sensor.name,
-        icon: svgMarker,
-        animation: google.maps.Animation.DROP
-    });
-
-    // Stagger drop animations
-    setTimeout(() => {
-        marker.setAnimation(null);
-    }, 1400 + index * 120);
-
-    // InfoWindow content
-    const statusBadge = `<span style="
-        display:inline-block; padding:2px 8px; border-radius:12px;
-        background:${color}; color:#fff; font-size:0.8em; font-weight:600;">
-        ${sensor.status}
-    </span>`;
-
-    const infoContent = `
-        <div style="font-family:'Segoe UI',sans-serif; min-width:200px; padding:4px;">
-            <div style="font-size:1em; font-weight:700; color:#2c3e50; margin-bottom:6px;">
-                <i style="color:${color};">&#9679;</i> ${sensor.name}
-            </div>
-            <table style="border-collapse:collapse; width:100%; font-size:0.88em;">
-                <tr><td style="color:#888;padding:2px 6px 2px 0;">ID</td>
-                    <td><strong>${sensor.id}</strong></td></tr>
-                <tr><td style="color:#888;padding:2px 6px 2px 0;">City</td>
-                    <td>${sensor.city}, ${sensor.state}</td></tr>
-                <tr><td style="color:#888;padding:2px 6px 2px 0;">Noise</td>
-                    <td><strong>${sensor.noiseLevel}</strong></td></tr>
-                <tr><td style="color:#888;padding:2px 6px 2px 0;">Installed</td>
-                    <td>${sensor.installedOn}</td></tr>
-                <tr><td style="color:#888;padding:2px 6px 2px 0;">Status</td>
-                    <td>${statusBadge}</td></tr>
-            </table>
-        </div>`;
-
-    const infoWindow = new google.maps.InfoWindow({ content: infoContent });
-
-    marker.addListener('click', () => {
-        // Close any other open info windows
-        if (window._openInfoWindow) window._openInfoWindow.close();
-        infoWindow.open(map, marker);
-        window._openInfoWindow = infoWindow;
+        // If popup is open, refresh its content
+        if (marker.isPopupOpen()) {
+            marker.setPopupContent(buildPopup(zone, db));
+        }
     });
 }
 
-// --- Build sensor registry table ---
-function buildSensorTable() {
+// ── Build zone registry table ─────────────────────────────
+function buildTable() {
     const tbody = document.getElementById('sensorTableBody');
     if (!tbody) return;
 
-    const rows = sensorLocations.map((sensor, i) => {
-        const color = STATUS_COLORS[sensor.status] || '#95a5a6';
+    tbody.innerHTML = zoneData.map((zone, i) => {
+        const db     = liveNoise[zone.id];
+        const color  = noiseColor(db);
+        const status = noiseStatus(db);
+        let badgeCls = 'badge-green';
+        if (status === 'Moderate')  badgeCls = 'badge-blue';
+        if (status === 'High')      badgeCls = 'badge-yellow';
+        if (status === 'Very High') badgeCls = 'badge-yellow';
+        if (status === 'Critical')  badgeCls = 'badge-red';
+
         return `
-            <tr>
-                <td>${i + 1}</td>
-                <td><strong>${sensor.name}</strong><br>
-                    <small style="color:#888;">${sensor.id}</small></td>
-                <td>${sensor.city}</td>
-                <td>${sensor.state}</td>
-                <td style="font-size:0.82em; color:#888;">${sensor.lat.toFixed(4)}, ${sensor.lng.toFixed(4)}</td>
-                <td>
-                    <span class="status-pill" style="background:${color};">
-                        ${sensor.status}
-                    </span>
-                </td>
-            </tr>`;
+        <tr id="row-${zone.id}">
+            <td style="color:var(--text-muted);">${i + 1}</td>
+            <td>
+                <div style="font-weight:600;color:var(--text-primary);">${zone.name}</div>
+                <div style="font-size:0.72rem;color:var(--accent-cyan);margin-top:2px;">${zone.id} · ${zone.zoneType}</div>
+            </td>
+            <td>${zone.city}</td>
+            <td>${zone.state}</td>
+            <td>
+                <span style="font-size:1rem;font-weight:800;color:${color};" id="db-${zone.id}">${db} dB</span>
+            </td>
+            <td><span class="badge ${badgeCls}" id="badge-${zone.id}">${status}</span></td>
+        </tr>`;
     }).join('');
 
-    tbody.innerHTML = rows;
+    // Update active count
+    const activeEl = document.getElementById('activeCount');
+    if (activeEl) activeEl.textContent = zoneData.length;
 }
 
+// ── Update just the dB values in the table (live) ────────
+function updateTable() {
+    zoneData.forEach(zone => {
+        const db     = liveNoise[zone.id];
+        const color  = noiseColor(db);
+        const status = noiseStatus(db);
 
+        const dbEl    = document.getElementById(`db-${zone.id}`);
+        const badgeEl = document.getElementById(`badge-${zone.id}`);
 
-// --- Sidebar interactions ---
+        if (dbEl) {
+            dbEl.textContent = db + ' dB';
+            dbEl.style.color = color;
+        }
+
+        if (badgeEl) {
+            badgeEl.textContent = status;
+            badgeEl.className   = 'badge ';
+            if (status === 'Low')       badgeEl.className += 'badge-green';
+            else if (status === 'Moderate')  badgeEl.className += 'badge-blue';
+            else if (status === 'High' || status === 'Very High') badgeEl.className += 'badge-yellow';
+            else                        badgeEl.className += 'badge-red';
+        }
+    });
+}
+
+// ── Add popup dark style ──────────────────────────────────
+const popupStyle = document.createElement('style');
+popupStyle.textContent = `
+  .ai-zone-popup .leaflet-popup-content-wrapper {
+    background: rgba(6,12,24,0.97);
+    border: 1px solid rgba(59,130,246,0.25);
+    border-radius: 14px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.05);
+    color: #f0f6ff;
+  }
+  .ai-zone-popup .leaflet-popup-tip {
+    background: rgba(6,12,24,0.97);
+  }
+  .ai-zone-popup .leaflet-popup-close-button {
+    color: #8faabf !important;
+    font-size: 1.2rem !important;
+    padding: 6px 10px !important;
+  }
+  .ai-zone-popup .leaflet-popup-close-button:hover { color: #f0f6ff !important; }
+  .leaflet-control-attribution { display: none; }
+`;
+document.head.appendChild(popupStyle);
+
+// ── Boot ──────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
+    initLeafletMap();
+
     // Logout
     const logoutBtn = document.getElementById('logoutBtn');
     if (logoutBtn) {
@@ -260,6 +275,4 @@ document.addEventListener('DOMContentLoaded', () => {
             window.location.href = 'login.html';
         });
     }
-
-
 });

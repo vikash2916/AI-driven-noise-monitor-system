@@ -4,83 +4,70 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hardware Map - AI Noise Monitor</title>
+    <title>AI Zone Map – NoiseAI Monitor</title>
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <script>
-        // Check for authentication token
-        const token = localStorage.getItem('token');
-        if (!token) {
-            window.location.href = 'login.html';
-        }
-    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet.js — free maps, no API key needed -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>if(!localStorage.getItem('token')){window.location.href='login.html';}</script>
 </head>
 
 <body>
     <div class="app-layout">
         <aside class="sidebar">
             <div class="sidebar-header">
-                <h2>Noise Monitor</h2>
+                <div class="sidebar-logo">
+                    <div class="logo-icon"><i class="fas fa-wave-square"></i></div>
+                    <h2>NoiseAI<span>Monitor System</span></h2>
+                </div>
             </div>
+            <div class="ai-status-badge"><div class="ai-pulse-dot"></div><span>AI Engine Active</span></div>
             <nav class="sidebar-nav">
-                <a href="index.html" class="nav-link">
-                    <i class="fas fa-home"></i>
-                    <span>Dashboard</span>
-                </a>
-                <a href="analytics.html" class="nav-link">
-                    <i class="fas fa-chart-line"></i>
-                    <span>Analytics</span>
-                </a>
-                <a href="map.html" class="nav-link active">
-                    <i class="fas fa-map-marker-alt"></i>
-                    <span>Hardware Map</span>
-                </a>
-                <a href="profile.html" class="nav-link">
-                    <i class="fas fa-user"></i>
-                    <span>Profile</span>
-                </a>
-                <a href="settings.html" class="nav-link">
-                    <i class="fas fa-cog"></i>
-                    <span>Settings</span>
-                </a>
-
+                <div class="nav-section-label">Main</div>
+                <a href="index.html" class="nav-link"><i class="fas fa-gauge-high"></i><span>Dashboard</span></a>
+                <a href="analytics.html" class="nav-link"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
+                <a href="map.html" class="nav-link active"><i class="fas fa-map-location-dot"></i><span>AI Zone Map</span></a>
+                <div class="nav-section-label">Account</div>
+                <a href="profile.html" class="nav-link"><i class="fas fa-circle-user"></i><span>Profile</span></a>
+                <a href="settings.html" class="nav-link"><i class="fas fa-gear"></i><span>Settings</span></a>
             </nav>
             <div class="sidebar-footer">
-                <button id="logoutBtn" class="nav-link"
-                    style="background: none; border: none; cursor: pointer; width: 100%;">
-                    <i class="fas fa-sign-out-alt"></i>
-                    <span>Logout</span>
+                <button id="logoutBtn" class="nav-link" style="background:none;border:none;cursor:pointer;width:100%;text-align:left;">
+                    <i class="fas fa-right-from-bracket"></i><span>Logout</span>
                 </button>
             </div>
         </aside>
 
         <main class="main-content">
-            <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                <h1><i class="fas fa-satellite-dish" style="color: #3498db; margin-right: 10px;"></i>Hardware Sensor
-                    Network — India</h1>
+            <div class="page-header" style="margin-bottom:16px;">
+                <div>
+                    <h1><span>AI Zone Map</span> — India</h1>
+                    <div style="margin-top:4px;font-size:0.8rem;color:var(--text-muted);">AI-monitored noise zones · Live data · No physical sensors required</div>
+                </div>
                 <div class="map-stats">
                     <span class="map-stat-badge active-badge">
-                        <i class="fas fa-circle"></i> <span id="activeCount">9</span> Active
+                        <i class="fas fa-circle" style="font-size:0.55rem;"></i> <span id="activeCount">9</span> Active Zones
                     </span>
-                    <span class="map-stat-badge maintenance-badge">
-                        <i class="fas fa-tools"></i> <span id="maintCount">1</span> Maintenance
+                    <span class="map-stat-badge monitoring-badge">
+                        <i class="fas fa-brain"></i> AI Powered
                     </span>
                 </div>
-            </header>
+            </div>
 
             <!-- Legend -->
             <div class="map-legend-bar">
                 <div class="legend-item">
-                    <span class="legend-dot" style="background:#27ae60;"></span> Active Sensor
+                    <span class="legend-dot" style="background:#10b981;box-shadow:0 0 6px rgba(16,185,129,0.5);"></span> Active AI Zone
                 </div>
                 <div class="legend-item">
-                    <span class="legend-dot" style="background:#f39c12;"></span> Maintenance
+                    <span class="legend-dot" style="background:#f59e0b;box-shadow:0 0 6px rgba(245,158,11,0.5);"></span> High Noise
                 </div>
                 <div class="legend-item">
-                    <span class="legend-dot" style="background:#e74c3c;"></span> Offline
+                    <span class="legend-dot" style="background:#ef4444;box-shadow:0 0 6px rgba(239,68,68,0.5);"></span> Critical Alert
                 </div>
-                <div class="legend-item" style="margin-left: auto; font-size: 0.85em; color: #aaa;">
-                    <i class="fas fa-info-circle"></i> Click a marker for details
+                <div class="legend-item" style="margin-left:auto;font-size:0.78rem;color:var(--text-muted);">
+                    <i class="fas fa-info-circle" style="color:var(--accent-blue);"></i>&nbsp; Click a marker for AI zone details
                 </div>
             </div>
 
@@ -89,33 +76,31 @@
                 <div id="map"></div>
             </div>
 
-            <!-- Sensor Table -->
-            <div class="card" style="margin-top: 20px;">
-                <h2 style="margin-bottom: 15px;"><i class="fas fa-list"></i> Sensor Registry</h2>
-                <div style="overflow-x: auto;">
+            <!-- AI Zone Table -->
+            <div class="card" style="margin-top:20px;">
+                <div class="card-title" style="margin-bottom:14px;">
+                    <i class="fas fa-list"></i> AI Zone Registry
+                    <span style="margin-left:auto;font-size:0.72rem;color:var(--text-muted);font-weight:400;text-transform:none;letter-spacing:0;">All zones monitored by AI engine</span>
+                </div>
+                <div style="overflow-x:auto;">
                     <table class="sensor-table">
                         <thead>
                             <tr>
                                 <th>#</th>
-                                <th>Sensor Name</th>
+                                <th>Zone Name</th>
                                 <th>City</th>
                                 <th>State</th>
-                                <th>Coordinates</th>
+                                <th>AI Noise Level</th>
                                 <th>Status</th>
                             </tr>
                         </thead>
-                        <tbody id="sensorTableBody">
-                            <!-- Filled by map.js -->
-                        </tbody>
+                        <tbody id="sensorTableBody"></tbody>
                     </table>
                 </div>
             </div>
         </main>
     </div>
 
-    <!-- Google Maps API — replace YOUR_GOOGLE_MAPS_API_KEY with your actual key -->
-    <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initMap" async defer>
-    </script>
     <script src="map.js"></script>
 </body>
 

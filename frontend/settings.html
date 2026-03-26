@@ -1,88 +1,171 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Settings - AI Noise Monitor</title>
+    <title>Settings – AI Noise Monitor</title>
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <script>
-        // Check for authentication token
-        const token = localStorage.getItem('token');
-        if (!token) {
-            window.location.href = 'login.html';
-        }
-    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>if(!localStorage.getItem('token')){window.location.href='login.html';}</script>
 </head>
-
 <body>
-    <div class="app-layout">
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <h2>Noise Monitor</h2>
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <div class="logo-icon"><i class="fas fa-wave-square"></i></div>
+                <h2>NoiseAI<span>Monitor System</span></h2>
             </div>
-            <nav class="sidebar-nav">
-                <a href="index.html" class="nav-link">
-                    <i class="fas fa-home"></i>
-                    <span>Dashboard</span>
-                </a>
-                <a href="analytics.html" class="nav-link">
-                    <i class="fas fa-chart-line"></i>
-                    <span>Analytics</span>
-                </a>
-                <a href="map.html" class="nav-link">
-                    <i class="fas fa-map-marker-alt"></i>
-                    <span>Hardware Map</span>
-                </a>
-                <a href="profile.html" class="nav-link">
-                    <i class="fas fa-user"></i>
-                    <span>Profile</span>
-                </a>
-                <a href="settings.html" class="nav-link active">
-                    <i class="fas fa-cog"></i>
-                    <span>Settings</span>
-                </a>
+        </div>
+        <div class="ai-status-badge"><div class="ai-pulse-dot"></div><span>AI Engine Active</span></div>
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">Main</div>
+            <a href="index.html" class="nav-link"><i class="fas fa-gauge-high"></i><span>Dashboard</span></a>
+            <a href="analytics.html" class="nav-link"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
+            <a href="map.html" class="nav-link"><i class="fas fa-map-location-dot"></i><span>AI Zone Map</span></a>
+            <div class="nav-section-label">Account</div>
+            <a href="profile.html" class="nav-link"><i class="fas fa-circle-user"></i><span>Profile</span></a>
+            <a href="settings.html" class="nav-link active"><i class="fas fa-gear"></i><span>Settings</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <button id="logoutBtn" class="nav-link" style="background:none;border:none;cursor:pointer;width:100%;text-align:left;">
+                <i class="fas fa-right-from-bracket"></i><span>Logout</span>
+            </button>
+        </div>
+    </aside>
 
-            </nav>
-            <div class="sidebar-footer">
-                <button id="logoutBtn" class="nav-link"
-                    style="background: none; border: none; cursor: pointer; width: 100%;">
-                    <i class="fas fa-sign-out-alt"></i>
-                    <span>Logout</span>
-                </button>
+    <main class="main-content">
+        <div class="page-header">
+            <h1>System <span>Settings</span></h1>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:900px;">
+
+            <!-- AI Engine Settings -->
+            <div class="card">
+                <div class="card-title"><i class="fas fa-brain"></i> AI Engine</div>
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <strong>AI Monitoring</strong>
+                        <p class="setting-description">Enable/disable the AI noise analysis engine</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="aiMonitorToggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <strong>Anomaly Alerts</strong>
+                        <p class="setting-description">Show warnings when AI detects anomalies</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="anomalyAlertToggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <strong>Prediction Engine</strong>
+                        <p class="setting-description">Display EWMA-based next reading forecasts</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="predictionToggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <strong>Update Interval</strong>
+                        <p class="setting-description">AI polling rate (seconds)</p>
+                    </div>
+                    <select id="intervalSelect" style="background:rgba(255,255,255,0.06);border:1px solid var(--border-color);color:var(--text-primary);padding:8px 12px;border-radius:var(--radius-sm);font-size:0.85rem;cursor:pointer;outline:none;">
+                        <option value="1500">1.5s (Fast)</option>
+                        <option value="2500" selected>2.5s (Normal)</option>
+                        <option value="5000">5s (Slow)</option>
+                        <option value="10000">10s (Power Save)</option>
+                    </select>
+                </div>
             </div>
-        </aside>
 
-        <main class="main-content">
-            <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                <h1>Settings</h1>
-            </header>
+            <!-- Monitoring Zone -->
+            <div class="card">
+                <div class="card-title"><i class="fas fa-location-dot"></i> Monitoring Zone</div>
+                <div class="setting-item" style="flex-direction:column;align-items:flex-start;gap:12px;">
+                    <div class="setting-label">
+                        <strong>Active Zone</strong>
+                        <p class="setting-description">Select the AI noise profile for your area</p>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:8px;width:100%;">
+                        <label id="zone-urban" class="zone-option" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--accent-blue);background:rgba(59,130,246,0.1);cursor:pointer;">
+                            <input type="radio" name="zone" value="Urban Zone A" checked style="accent-color:var(--accent-blue);">
+                            <span style="font-size:0.88rem;color:var(--text-primary);">🏙️ Urban Zone A</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--border-color);background:rgba(255,255,255,0.03);cursor:pointer;">
+                            <input type="radio" name="zone" value="Residential B" style="accent-color:var(--accent-blue);">
+                            <span style="font-size:0.88rem;color:var(--text-primary);">🏘️ Residential Zone B</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--border-color);background:rgba(255,255,255,0.03);cursor:pointer;">
+                            <input type="radio" name="zone" value="Industrial C" style="accent-color:var(--accent-blue);">
+                            <span style="font-size:0.88rem;color:var(--text-primary);">🏭 Industrial Zone C</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--border-color);background:rgba(255,255,255,0.03);cursor:pointer;">
+                            <input type="radio" name="zone" value="School Zone D" style="accent-color:var(--accent-blue);">
+                            <span style="font-size:0.88rem;color:var(--text-primary);">🏫 School Zone D</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
 
-            <div class="card settings-card">
-                <h2>Preferences</h2>
-
-
-
+            <!-- Notifications -->
+            <div class="card">
+                <div class="card-title"><i class="fas fa-bell"></i> Notifications</div>
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <strong>Browser Alerts</strong>
+                        <p class="setting-description">Show browser notifications for high noise</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="browserNotifToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
                 <div class="setting-item">
                     <div class="setting-label">
                         <strong>Email Notifications</strong>
-                        <p class="setting-description">Receive alerts via email (Mock)</p>
+                        <p class="setting-description">Receive email alerts (mock feature)</p>
                     </div>
                     <label class="switch">
                         <input type="checkbox" id="emailNotifToggle">
-                        <span class="slider round"></span>
+                        <span class="slider"></span>
                     </label>
                 </div>
+            </div>
 
-                <div class="setting-item">
-                    <button id="saveSettingsBtn" class="btn">Save Settings</button>
+            <!-- About -->
+            <div class="card">
+                <div class="card-title"><i class="fas fa-circle-info"></i> About</div>
+                <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
+                    <div style="display:flex;justify-content:space-between;"><span style="font-size:0.83rem;color:var(--text-secondary);">Platform</span><span style="font-size:0.83rem;color:var(--text-primary);font-weight:600;">AI Noise Monitor v2.0</span></div>
+                    <div style="display:flex;justify-content:space-between;"><span style="font-size:0.83rem;color:var(--text-secondary);">AI Engine</span><span style="font-size:0.83rem;color:var(--accent-green);font-weight:600;">✅ Active</span></div>
+                    <div style="display:flex;justify-content:space-between;"><span style="font-size:0.83rem;color:var(--text-secondary);">Algorithms</span><span style="font-size:0.83rem;color:var(--text-primary);font-weight:600;">Z-Score, EWMA, LinReg</span></div>
+                    <div style="display:flex;justify-content:space-between;"><span style="font-size:0.83rem;color:var(--text-secondary);">IoT Hardware</span><span style="font-size:0.83rem;color:var(--text-secondary);font-weight:600;">None (AI-only)</span></div>
+                    <div style="display:flex;justify-content:space-between;"><span style="font-size:0.83rem;color:var(--text-secondary);">Mode</span><span style="font-size:0.83rem;color:var(--accent-blue);font-weight:600;">Real-time AI Simulation</span></div>
+                </div>
+                <div style="margin-top:16px;">
+                    <button id="saveSettingsBtn" class="btn btn-primary" style="width:100%;">
+                        <i class="fas fa-floppy-disk"></i> Save Settings
+                    </button>
                 </div>
             </div>
-        </main>
-    </div>
 
-    <script src="settings.js"></script>
+        </div>
+        <div id="settingsSavedMsg" style="margin-top:14px;font-size:0.88rem;color:var(--accent-green);display:none;">
+            ✅ Settings saved successfully!
+        </div>
+    </main>
+</div>
+
+<script src="settings.js"></script>
 </body>
-
 </html>

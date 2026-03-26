@@ -1,31 +1,79 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - AI Noise Monitor</title>
+    <title>Login – NoiseAI Monitor</title>
+    <meta name="description" content="Sign in to the AI-powered noise pollution monitoring platform.">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-
 <body>
-    <div class="auth-container">
-        <form id="loginForm" class="auth-form">
-            <h2>Login</h2>
-            <div class="form-group">
-                <label for="username">Username</label>
-                <input type="text" id="username" name="username" required>
+    <div class="auth-bg">
+        <div class="auth-particles" id="particles"></div>
+
+        <div class="auth-card">
+            <div class="auth-logo">
+                <div class="auth-logo-icon">
+                    <i class="fas fa-wave-square" style="color:#fff;"></i>
+                </div>
+                <h2>NoiseAI Monitor</h2>
+                <p>AI-Powered Environmental Intelligence Platform</p>
             </div>
-            <div class="form-group">
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password" required>
+
+            <div class="auth-tab-row">
+                <a href="login.html" class="auth-tab active">Login</a>
+                <a href="signup.html" class="auth-tab">Sign Up</a>
             </div>
-            <button type="submit" class="btn">Login</button>
-            <p>Don't have an account? <a href="signup.html">Sign up</a></p>
-            <div id="message" class="message"></div>
-        </form>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="username" name="username" placeholder="Enter your username" autocomplete="username" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-auth" id="loginBtn">
+                    <i class="fas fa-right-to-bracket" style="margin-right:8px;"></i>Sign In to Dashboard
+                </button>
+                <div id="message" class="message"></div>
+            </form>
+
+            <div class="auth-link">
+                Don't have an account? <a href="signup.html">Create one free</a>
+            </div>
+
+            <!-- Feature pills -->
+            <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border-color);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+                <span style="font-size:0.7rem;color:var(--text-muted);background:var(--bg-card);border:1px solid var(--border-color);border-radius:20px;padding:4px 10px;">🧠 AI Engine</span>
+                <span style="font-size:0.7rem;color:var(--text-muted);background:var(--bg-card);border:1px solid var(--border-color);border-radius:20px;padding:4px 10px;">📊 Real-time Analytics</span>
+                <span style="font-size:0.7rem;color:var(--text-muted);background:var(--bg-card);border:1px solid var(--border-color);border-radius:20px;padding:4px 10px;">🚫 No Hardware</span>
+            </div>
+        </div>
     </div>
+
+    <script>
+        // Floating particles
+        const container = document.getElementById('particles');
+        for (let i = 0; i < 35; i++) {
+            const p = document.createElement('div');
+            p.className = 'auth-particle';
+            p.style.left = Math.random() * 100 + '%';
+            p.style.animationDuration = (10 + Math.random() * 18) + 's';
+            p.style.animationDelay = (Math.random() * 12) + 's';
+            p.style.setProperty('--dx', (Math.random() - 0.5) * 250 + 'px');
+            p.style.width = p.style.height = (1.5 + Math.random() * 2.5) + 'px';
+            container.appendChild(p);
+        }
+    </script>
     <script src="auth.js"></script>
 </body>
-
 </html>

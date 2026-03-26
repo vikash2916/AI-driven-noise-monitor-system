@@ -1,113 +1,248 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Noise Monitor</title>
+    <title>Dashboard – NoiseAI Monitor</title>
+    <meta name="description" content="Real-time AI-powered noise pollution monitoring dashboard with predictive analytics.">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-
-    <script>
-        // Check for authentication token
-        const token = localStorage.getItem('token');
-        if (!token) {
-            window.location.href = 'login.html';
-        }
-    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>if(!localStorage.getItem('token')){window.location.href='login.html';}</script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-
 <body>
-    <div class="app-layout">
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <h2>Noise Monitor</h2>
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <div class="logo-icon"><i class="fas fa-wave-square"></i></div>
+                <h2>NoiseAI<span>Monitor System</span></h2>
             </div>
-            <nav class="sidebar-nav">
-                <a href="index.html" class="nav-link active">
-                    <i class="fas fa-home"></i>
-                    <span>Dashboard</span>
-                </a>
-                <a href="analytics.html" class="nav-link">
-                    <i class="fas fa-chart-line"></i>
-                    <span>Analytics</span>
-                </a>
-                <a href="map.html" class="nav-link">
-                    <i class="fas fa-map-marker-alt"></i>
-                    <span>Hardware Map</span>
-                </a>
-                <a href="profile.html" class="nav-link">
-                    <i class="fas fa-user"></i>
-                    <span>Profile</span>
-                </a>
-                <a href="settings.html" class="nav-link">
-                    <i class="fas fa-cog"></i>
-                    <span>Settings</span>
-                </a>
+        </div>
 
-            </nav>
-            <div class="sidebar-footer">
-                <button id="logoutBtn" class="nav-link"
-                    style="background: none; border: none; cursor: pointer; width: 100%;">
-                    <i class="fas fa-sign-out-alt"></i>
-                    <span>Logout</span>
-                </button>
+        <div class="ai-status-badge">
+            <div class="ai-pulse-dot"></div>
+            <span>AI Engine Active</span>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">Main</div>
+            <a href="index.html" class="nav-link active">
+                <i class="fas fa-gauge-high"></i><span>Dashboard</span>
+            </a>
+            <a href="analytics.html" class="nav-link">
+                <i class="fas fa-chart-line"></i><span>Analytics</span>
+            </a>
+            <a href="map.html" class="nav-link">
+                <i class="fas fa-map-location-dot"></i><span>AI Zone Map</span>
+            </a>
+            <div class="nav-section-label">Account</div>
+            <a href="profile.html" class="nav-link">
+                <i class="fas fa-circle-user"></i><span>Profile</span>
+            </a>
+            <a href="settings.html" class="nav-link">
+                <i class="fas fa-gear"></i><span>Settings</span>
+            </a>
+        </nav>
+
+        <!-- Sidebar mini-stats -->
+        <div style="margin-top: 20px; padding: 14px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+            <div style="font-size:0.67rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:12px;">Session Stats</div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:0.78rem;color:var(--text-secondary);">Readings</span>
+                    <span style="font-size:0.85rem;font-weight:700;color:var(--accent-cyan);" id="sidebar-readings">0</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:0.78rem;color:var(--text-secondary);">Anomalies</span>
+                    <span style="font-size:0.85rem;font-weight:700;color:var(--accent-yellow);" id="sidebar-anomalies">0</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:0.78rem;color:var(--text-secondary);">Uptime</span>
+                    <span style="font-size:0.85rem;font-weight:700;color:var(--accent-green);" id="sidebar-uptime">00:00</span>
+                </div>
             </div>
-        </aside>
+        </div>
 
-        <main class="main-content">
-            <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                <h1>Dashboard</h1>
-                <div id="connection-status" class="status-indicator">Connecting...</div>
-            </header>
+        <div class="sidebar-footer">
+            <button id="logoutBtn" class="nav-link" style="background:none;border:none;cursor:pointer;width:100%;text-align:left;">
+                <i class="fas fa-right-from-bracket"></i><span>Logout</span>
+            </button>
+        </div>
+    </aside>
 
-            <div class="dashboard-grid">
-                <!-- Current Level Card -->
-                <div class="card current-level-card">
-                    <h2>Current Noise Level</h2>
-                    <div class="gauge-container">
-                        <div class="gauge-value" id="current-db">-- dB</div>
-                        <div class="gauge-label" id="current-status">Waiting for data...</div>
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h1>Live <span>Dashboard</span></h1>
+                <div style="margin-top:4px;font-size:0.8rem;color:var(--text-muted);">
+                    Real-time AI noise pollution analysis · <span id="time-context-inline" style="color:var(--accent-purple);font-weight:600;">Loading...</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="location-chip">
+                    <i class="fas fa-location-dot" style="color:var(--accent-cyan);"></i>
+                    <select id="zone-select">
+                        <option value="Urban Zone A">Urban Zone A</option>
+                        <option value="Residential B">Residential Zone B</option>
+                        <option value="Industrial C">Industrial Zone C</option>
+                        <option value="School Zone D">School Zone D</option>
+                        <option value="Highway E">Highway Zone E</option>
+                        <option value="Park Zone F">Park Zone F</option>
+                    </select>
+                </div>
+                <div id="connection-status" class="status-indicator connected">
+                    <i class="fas fa-circle" style="font-size:0.5rem;"></i> AI Active
+                </div>
+            </div>
+        </div>
+
+        <!-- TOP KPI ROW -->
+        <div class="insights-panel" style="margin-bottom:18px;">
+            <div class="insight-chip">
+                <div class="chip-icon">📊</div>
+                <div class="chip-label">Avg Level</div>
+                <div class="chip-value" id="stat-avg">— dB</div>
+                <div class="chip-sub">Session average</div>
+            </div>
+            <div class="insight-chip">
+                <div class="chip-icon">🔺</div>
+                <div class="chip-label">Peak Level</div>
+                <div class="chip-value" id="stat-max">— dB</div>
+                <div class="chip-sub">Session maximum</div>
+            </div>
+            <div class="insight-chip">
+                <div class="chip-icon">🔻</div>
+                <div class="chip-label">Min Level</div>
+                <div class="chip-value" id="stat-min">— dB</div>
+                <div class="chip-sub">Session minimum</div>
+            </div>
+            <div class="insight-chip">
+                <div class="chip-icon">🌡️</div>
+                <div class="chip-label">Pollution Index</div>
+                <div class="chip-value" id="stat-pi">—</div>
+                <div class="chip-sub">0–100 scale</div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+
+            <!-- NOISE LEVEL GAUGE -->
+            <div class="card level-card" id="levelCard">
+                <div class="card-title"><i class="fas fa-volume-high"></i> Current Noise Level</div>
+                <div class="gauge-ring-container">
+                    <svg class="gauge-ring-svg" width="168" height="168" viewBox="0 0 168 168">
+                        <defs>
+                            <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#3b82f6"/>
+                                <stop offset="100%" stop-color="#06b6d4"/>
+                            </linearGradient>
+                            <linearGradient id="gaugeGradientHigh" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#f59e0b"/>
+                                <stop offset="100%" stop-color="#ef4444"/>
+                            </linearGradient>
+                            <filter id="gaugeFillGlow">
+                                <feGaussianBlur stdDeviation="3" result="blur"/>
+                                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                            </filter>
+                        </defs>
+                        <circle class="gauge-track" cx="84" cy="84" r="70"/>
+                        <circle class="gauge-fill" id="gaugeFill" cx="84" cy="84" r="70"
+                            stroke-dasharray="440" stroke-dashoffset="440"/>
+                    </svg>
+                    <div class="gauge-center">
+                        <div class="gauge-db" id="current-db">--</div>
+                        <div class="gauge-unit">dB</div>
                     </div>
                 </div>
+                <div class="noise-status-label" id="current-status">Initializing…</div>
+                <div style="margin-top:8px;font-size:0.75rem;color:var(--text-muted);" id="ai-confidence-label">AI Confidence: --</div>
+            </div>
 
-                <!-- Alert Card -->
-                <div class="card alert-card" id="alert-box">
-                    <h2>Status</h2>
-                    <p id="alert-message">System Normal</p>
-                </div>
-
-                <!-- History Chart -->
-                <div class="card chart-card">
-                    <h2>Noise History (Last 20 Readings)</h2>
-                    <canvas id="noiseChart"></canvas>
-                </div>
-
-                <!-- Hardware Map Preview Card -->
-                <div class="card map-preview-card" style="grid-column: 1 / -1; margin-top: 20px;">
-                    <div
-                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                        <h2><i class="fas fa-map-marker-alt" style="color: #e74c3c;"></i> Hardware Sensor Locations</h2>
-                        <a href="map.html" class="btn" style="width: auto; padding: 8px 20px;">View Interactive Map</a>
-                    </div>
-                    <div
-                        style="position: relative; height: 300px; background: #eaeff2; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 1px dashed #cbd5e0;">
-                        <div style="text-align: center; color: #718096;">
-                            <i class="fas fa-map-marked-alt"
-                                style="font-size: 3rem; margin-bottom: 10px; display: block;"></i>
-                            <p style="font-weight: 600; margin-bottom: 5px;">Map Preview Ready</p>
-                            <p style="font-size: 0.9em;">Click the button above to view real-time sensor locations
-                                across India.</p>
+            <!-- AI CONFIDENCE BREAKDOWN -->
+            <div class="card confidence-card">
+                <div class="card-title"><i class="fas fa-brain"></i> AI Classification</div>
+                <div class="confidence-bar-wrap">
+                    <div class="conf-item">
+                        <div class="conf-label">
+                            <span>🟢 Silent / Low</span><span id="conf-low">0%</span>
                         </div>
+                        <div class="conf-bar-bg"><div class="conf-bar-fill green" id="bar-low" style="width:0%"></div></div>
+                    </div>
+                    <div class="conf-item">
+                        <div class="conf-label">
+                            <span>🟡 Moderate</span><span id="conf-med">0%</span>
+                        </div>
+                        <div class="conf-bar-bg"><div class="conf-bar-fill yellow" id="bar-med" style="width:0%"></div></div>
+                    </div>
+                    <div class="conf-item">
+                        <div class="conf-label">
+                            <span>🔴 High / Critical</span><span id="conf-high">0%</span>
+                        </div>
+                        <div class="conf-bar-bg"><div class="conf-bar-fill red" id="bar-high" style="width:0%"></div></div>
                     </div>
                 </div>
 
+                <!-- Anomaly section -->
+                <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border-color);">
+                    <div class="card-title" style="margin-bottom:10px;"><i class="fas fa-triangle-exclamation"></i> Anomaly Detection</div>
+                    <div id="anomaly-status" style="font-size:0.85rem;color:var(--text-secondary);">
+                        <span id="anomaly-icon">✅</span>
+                        <span id="anomaly-text" style="margin-left:6px;">No anomaly detected</span>
+                    </div>
+                    <div style="font-size:0.76rem;color:var(--text-muted);margin-top:7px;">
+                        Z-Score: <span id="zscore-val" style="color:var(--text-secondary);font-weight:600;">—</span>
+                        &nbsp;·&nbsp; Severity: <span id="anomaly-severity" style="font-weight:600;">—</span>
+                    </div>
+                </div>
             </div>
-        </main>
-    </div>
 
-    <script src="script.js"></script>
+            <!-- TREND & PREDICTION CARD -->
+            <div class="card metric-card">
+                <div class="card-title"><i class="fas fa-arrow-trend-up"></i> Trend Analysis</div>
+                <div class="metric-value-row">
+                    <div class="metric-big" id="trend-slope">—</div>
+                    <div class="metric-tag stable" id="trend-tag"><i class="fas fa-minus"></i> Stable</div>
+                </div>
+                <div class="metric-desc">Slope (dB/reading) · Linear regression over last 8 readings</div>
+
+                <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-color);">
+                    <div class="card-title" style="margin-bottom:8px;"><i class="fas fa-forward"></i> AI Prediction</div>
+                    <div style="font-size:1.7rem;font-weight:900;font-family:'Outfit',sans-serif;color:var(--text-primary);letter-spacing:-0.02em;" id="predicted-val">— dB</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">Next expected reading (EWMA model)</div>
+                </div>
+
+                <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-color);">
+                    <div class="card-title" style="margin-bottom:8px;"><i class="fas fa-clock"></i> Time Context</div>
+                    <div id="time-context-badge" class="time-context-badge" style="font-size:0.75rem;">
+                        <i class="fas fa-sun"></i> <span id="time-ctx-label">Loading…</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NOISE HISTORY CHART -->
+            <div class="card chart-card">
+                <div class="card-title" style="margin-bottom:12px;">
+                    <i class="fas fa-chart-area"></i> Real-time Noise History
+                    <span style="margin-left:auto;font-size:0.72rem;color:var(--text-muted);font-weight:400;text-transform:none;letter-spacing:0;">Last 20 readings</span>
+                </div>
+                <canvas id="noiseChart"></canvas>
+            </div>
+
+            <!-- AI ALERTS FEED -->
+            <div class="card alert-panel">
+                <div class="card-title"><i class="fas fa-bell"></i> AI Alerts & Insights</div>
+                <div id="alert-feed"></div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<script src="ai_monitor.js"></script>
+<script src="script.js"></script>
 </body>
-
 </html>

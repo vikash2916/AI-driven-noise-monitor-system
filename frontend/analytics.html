@@ -1,95 +1,167 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Analytics - AI Noise Monitor</title>
+    <title>Analytics – NoiseAI Monitor</title>
+    <meta name="description" content="Advanced AI analytics and noise pollution insights.">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>if(!localStorage.getItem('token')){window.location.href='login.html';}</script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
-        // Check for authentication token
-        const token = localStorage.getItem('token');
-        if (!token) {
-            window.location.href = 'login.html';
-        }
-    </script>
 </head>
-
 <body>
-    <div class="app-layout">
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <h2>Noise Monitor</h2>
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <div class="logo-icon"><i class="fas fa-wave-square"></i></div>
+                <h2>NoiseAI<span>Monitor System</span></h2>
             </div>
-            <nav class="sidebar-nav">
-                <a href="index.html" class="nav-link">
-                    <i class="fas fa-home"></i>
-                    <span>Dashboard</span>
-                </a>
-                <a href="analytics.html" class="nav-link active">
-                    <i class="fas fa-chart-line"></i>
-                    <span>Analytics</span>
-                </a>
-                <a href="map.html" class="nav-link">
-                    <i class="fas fa-map-marker-alt"></i>
-                    <span>Hardware Map</span>
-                </a>
-                <a href="profile.html" class="nav-link">
-                    <i class="fas fa-user"></i>
-                    <span>Profile</span>
-                </a>
-                <a href="settings.html" class="nav-link">
-                    <i class="fas fa-cog"></i>
-                    <span>Settings</span>
-                </a>
+        </div>
+        <div class="ai-status-badge"><div class="ai-pulse-dot"></div><span>AI Engine Active</span></div>
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">Main</div>
+            <a href="index.html" class="nav-link"><i class="fas fa-gauge-high"></i><span>Dashboard</span></a>
+            <a href="analytics.html" class="nav-link active"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
+            <a href="map.html" class="nav-link"><i class="fas fa-map-location-dot"></i><span>AI Zone Map</span></a>
+            <div class="nav-section-label">Account</div>
+            <a href="profile.html" class="nav-link"><i class="fas fa-circle-user"></i><span>Profile</span></a>
+            <a href="settings.html" class="nav-link"><i class="fas fa-gear"></i><span>Settings</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <button id="logoutBtn" class="nav-link" style="background:none;border:none;cursor:pointer;width:100%;text-align:left;">
+                <i class="fas fa-right-from-bracket"></i><span>Logout</span>
+            </button>
+        </div>
+    </aside>
 
-            </nav>
-            <div class="sidebar-footer">
-                <button id="logoutBtn" class="nav-link"
-                    style="background: none; border: none; cursor: pointer; width: 100%;">
-                    <i class="fas fa-sign-out-alt"></i>
-                    <span>Logout</span>
-                </button>
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h1>AI <span>Analytics</span></h1>
+                <div style="margin-top:4px;font-size:0.8rem;color:var(--text-muted);">Deep-learning noise pattern analysis · No hardware required</div>
             </div>
-        </aside>
-
-        <main class="main-content">
-            <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                <h1>Analytics Dashboard</h1>
-            </header>
-
-            <div class="dashboard-grid">
-                <!-- Weekly Trend Chart -->
-                <div class="card chart-card">
-                    <h2>Weekly Noise Trend</h2>
-                    <canvas id="weeklyTrendChart"></canvas>
+            <div class="header-actions">
+                <div class="status-indicator connected">
+                    <i class="fas fa-circle" style="font-size:0.5rem;"></i> Live Analysis
                 </div>
+            </div>
+        </div>
 
-                <!-- Daily Distribution (Pie) -->
-                <div class="card">
-                    <h2>Daily Noise Distribution</h2>
-                    <canvas id="dailyDistributionChart"></canvas>
+        <!-- KPI CHIPS -->
+        <div class="insights-panel" style="margin-bottom:20px;">
+            <div class="insight-chip">
+                <div class="chip-icon">🎯</div>
+                <div class="chip-label">Total Readings</div>
+                <div class="chip-value" id="kpi-readings">0</div>
+                <div class="chip-sub">AI processed</div>
+            </div>
+            <div class="insight-chip">
+                <div class="chip-icon">⚠️</div>
+                <div class="chip-label">Anomalies</div>
+                <div class="chip-value" id="kpi-anomalies">0</div>
+                <div class="chip-sub">Detected this session</div>
+            </div>
+            <div class="insight-chip">
+                <div class="chip-icon">📈</div>
+                <div class="chip-label">High Events</div>
+                <div class="chip-value" id="kpi-high">0</div>
+                <div class="chip-sub">High / Critical readings</div>
+            </div>
+            <div class="insight-chip">
+                <div class="chip-icon">🧠</div>
+                <div class="chip-label">Avg Confidence</div>
+                <div class="chip-value" id="kpi-conf">—%</div>
+                <div class="chip-sub">AI classification</div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+
+            <!-- Trend Timeline (full width) -->
+            <div class="card" style="grid-column:span 12;">
+                <div class="card-title" style="margin-bottom:14px;">
+                    <i class="fas fa-chart-area"></i> Noise Trend Timeline
+                    <span style="margin-left:auto;font-size:0.72rem;color:var(--text-muted);font-weight:400;text-transform:none;letter-spacing:0;">Last 50 AI readings</span>
                 </div>
+                <canvas id="trendChart" style="max-height:220px;"></canvas>
+            </div>
 
-                <!-- Sensor Health / Status -->
-                <div class="card">
-                    <h2>Sensor Health</h2>
-                    <div style="text-align: center; padding: 20px;">
-                        <div style="font-size: 3rem; color: #2ecc71;">
-                            <i class="fas fa-check-circle"></i>
+            <!-- Distribution Chart -->
+            <div class="card chart-card-half">
+                <div class="card-title"><i class="fas fa-chart-pie"></i> Noise Level Distribution</div>
+                <canvas id="distributionChart" style="max-height:220px;"></canvas>
+            </div>
+
+            <!-- Z-Score Chart -->
+            <div class="card chart-card-half">
+                <div class="card-title"><i class="fas fa-wave-square"></i> Anomaly Z-Score Timeline</div>
+                <canvas id="zscoreChart" style="max-height:220px;"></canvas>
+            </div>
+
+            <!-- AI System Health -->
+            <div class="card" style="grid-column:span 6;">
+                <div class="card-title"><i class="fas fa-heart-pulse"></i> AI System Health</div>
+                <div style="display:flex;flex-direction:column;gap:16px;margin-top:10px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-size:0.85rem;color:var(--text-secondary);">Engine Status</span>
+                        <span style="font-size:0.85rem;font-weight:700;color:var(--accent-green);">✅ Operational</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-size:0.85rem;color:var(--text-secondary);">Model Type</span>
+                        <span style="font-size:0.82rem;font-weight:600;color:var(--text-primary);">Z-Score + EWMA + LinReg</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-size:0.85rem;color:var(--text-secondary);">Data Source</span>
+                        <span style="font-size:0.82rem;font-weight:600;color:var(--accent-cyan);">AI Simulation Engine</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-size:0.85rem;color:var(--text-secondary);">Anomaly Threshold</span>
+                        <span style="font-size:0.82rem;font-weight:600;color:var(--text-primary);">Z-Score &gt; 2.0</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-size:0.85rem;color:var(--text-secondary);">Update Interval</span>
+                        <span style="font-size:0.82rem;font-weight:600;color:var(--text-primary);">Every 2.5 seconds</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-size:0.85rem;color:var(--text-secondary);">Prediction Accuracy</span>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <div class="conf-bar-bg" style="width:130px;display:inline-block;">
+                                <div class="conf-bar-fill green" id="accuracy-bar" style="width:0%"></div>
+                            </div>
+                            <span id="accuracy-label" style="font-size:0.78rem;color:var(--text-secondary);">—</span>
                         </div>
-                        <h3 style="margin: 10px 0;">Operational</h3>
-                        <p>Uptime: <strong>99.8%</strong></p>
-                        <p>Last Maintenance: <strong>2 days ago</strong></p>
                     </div>
                 </div>
             </div>
-        </main>
-    </div>
 
-    <script src="analytics.js"></script>
+            <!-- Recent Readings Table -->
+            <div class="card" style="grid-column:span 6;">
+                <div class="card-title"><i class="fas fa-table-list"></i> Recent AI Readings</div>
+                <div style="overflow-x:auto;margin-top:10px;">
+                    <table class="sensor-table">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Level</th>
+                                <th>Class</th>
+                                <th>Anomaly</th>
+                                <th>Trend</th>
+                            </tr>
+                        </thead>
+                        <tbody id="readings-table-body">
+                            <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px;">Waiting for AI data…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<script src="ai_monitor.js"></script>
+<script src="analytics.js"></script>
 </body>
-
 </html>
