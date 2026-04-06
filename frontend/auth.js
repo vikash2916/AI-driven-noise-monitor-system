@@ -1,8 +1,17 @@
 /**
- * auth.js — Browser-only Authentication
- * No backend required. Uses localStorage to store user accounts.
- * This is a pure AI / simulation project with no server dependency.
+ * auth.js — MongoDB-backed Authentication via REST API
+ * ======================================================
+ * Calls /api/auth/register and /api/auth/login on the backend.
+ * Backend stores users in MongoDB Atlas with bcrypt-hashed passwords.
+ * On success, stores the JWT token from the server in localStorage.
  */
+
+// Auto-detect the API base URL:
+// - On Vercel (or any deployed host): same origin, e.g. https://your-app.vercel.app/api/auth
+// - On local dev: http://localhost:5000/api/auth
+const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? 'http://localhost:5000/api/auth'
+    : '/api/auth';
 
 document.addEventListener('DOMContentLoaded', () => {
     const loginForm  = document.getElementById('loginForm');
@@ -10,19 +19,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const messageDiv = document.getElementById('message');
 
     // ── Helpers ──────────────────────────────────────────────
-    function getUsers() {
-        try { return JSON.parse(localStorage.getItem('noiseai_users') || '{}'); }
-        catch(e) { return {}; }
-    }
-
-    function saveUsers(users) {
-        localStorage.setItem('noiseai_users', JSON.stringify(users));
-    }
-
     function showMessage(text, type) {
         if (!messageDiv) return;
         messageDiv.textContent = text;
-        messageDiv.className = 'message ' + type;  // 'error' or 'success'
+        messageDiv.className = 'message ' + type; // 'error' or 'success'
+        messageDiv.style.display = 'block';
     }
 
     function setLoading(btn, loading) {
@@ -39,7 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ── LOGIN ─────────────────────────────────────────────────
     if (loginForm) {
-        loginForm.addEventListener('submit', (e) => {
+        loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const username = loginForm.username.value.trim();
             const password = loginForm.password.value;
@@ -52,37 +53,40 @@ document.addEventListener('DOMContentLoaded', () => {
 
             setLoading(btn, true);
 
-            // Simulate brief processing delay
-            setTimeout(() => {
-                const users = getUsers();
+            try {
+                const res = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
 
-                // Auto-create the "admin" account if this is a fresh install
-                if (!users['admin']) {
-                    users['admin'] = { password: 'admin', createdAt: new Date().toISOString() };
-                    saveUsers(users);
-                }
+                const data = await res.json();
 
-                if (users[username] && users[username].password === password) {
-                    // Success — generate a simple session token
-                    const token = btoa(username + ':' + Date.now());
-                    localStorage.setItem('token', token);
-                    localStorage.setItem('username', username);
+                if (res.ok && data.token) {
+                    // Store JWT token returned by server
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('username', data.username || username);
                     showMessage('Login successful! Redirecting…', 'success');
                     setTimeout(() => { window.location.href = 'index.html'; }, 700);
-                } else if (!users[username]) {
-                    showMessage('Account not found. Please sign up first.', 'error');
-                    setLoading(btn, false);
                 } else {
-                    showMessage('Incorrect password. Please try again.', 'error');
+                    const msg = data.error || 'Login failed. Please try again.';
+                    showMessage(msg === 'Invalid credentials'
+                        ? 'Incorrect username or password.'
+                        : msg, 'error');
                     setLoading(btn, false);
                 }
-            }, 600);
+
+            } catch (err) {
+                console.error('Login fetch error:', err);
+                showMessage('Cannot reach server. Check your connection.', 'error');
+                setLoading(btn, false);
+            }
         });
     }
 
     // ── SIGN UP ───────────────────────────────────────────────
     if (signupForm) {
-        signupForm.addEventListener('submit', (e) => {
+        signupForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const username = signupForm.username.value.trim();
             const password = signupForm.password.value;
@@ -92,12 +96,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 showMessage('Please fill in all fields.', 'error');
                 return;
             }
-
             if (username.length < 3) {
                 showMessage('Username must be at least 3 characters.', 'error');
                 return;
             }
-
             if (password.length < 4) {
                 showMessage('Password must be at least 4 characters.', 'error');
                 return;
@@ -105,21 +107,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
             setLoading(btn, true);
 
-            setTimeout(() => {
-                const users = getUsers();
+            try {
+                const res = await fetch(`${API_BASE}/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
 
-                if (users[username]) {
-                    showMessage('Username already taken. Please choose another.', 'error');
+                const data = await res.json();
+
+                if (res.ok) {
+                    showMessage('Account created! Redirecting to login…', 'success');
+                    setTimeout(() => { window.location.href = 'login.html'; }, 1200);
+                } else {
+                    const msg = data.error || data.details || 'Registration failed.';
+                    showMessage(
+                        msg.includes('duplicate') || msg.includes('E11000')
+                            ? 'Username already taken. Please choose another.'
+                            : msg,
+                        'error'
+                    );
                     setLoading(btn, false);
-                    return;
                 }
 
-                users[username] = { password, createdAt: new Date().toISOString() };
-                saveUsers(users);
-
-                showMessage('Account created! Redirecting to login…', 'success');
-                setTimeout(() => { window.location.href = 'login.html'; }, 1200);
-            }, 600);
+            } catch (err) {
+                console.error('Register fetch error:', err);
+                showMessage('Cannot reach server. Check your connection.', 'error');
+                setLoading(btn, false);
+            }
         });
     }
 
