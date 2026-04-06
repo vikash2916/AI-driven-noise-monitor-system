@@ -1,5 +1,14 @@
 {
-  "dependencies": {
-    "@dotenvx/dotenvx-ops": "^0.30.3"
-  }
+  "name": "ai-noise-monitor-system",
+  "version": "1.0.0",
+  "description": "AI-Driven Noise Monitor System — Full Stack (Express + MongoDB + Vanilla JS frontend)",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "cd backend && nodemon server.js",
+    "install-backend": "cd backend && npm install"
+  },
+  "keywords": ["ai", "noise-monitor", "express", "mongodb"],
+  "author": "vikash2916",
+  "license": "ISC"
 }

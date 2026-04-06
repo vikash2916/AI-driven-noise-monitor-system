@@ -1,0 +1,59 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "backend/server.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "frontend/**",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "backend/server.js"
+    },
+    {
+      "src": "/(.*\\.(css|js|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot))",
+      "dest": "frontend/$1"
+    },
+    {
+      "src": "/login",
+      "dest": "frontend/login.html"
+    },
+    {
+      "src": "/signup",
+      "dest": "frontend/signup.html"
+    },
+    {
+      "src": "/analytics",
+      "dest": "frontend/analytics.html"
+    },
+    {
+      "src": "/map",
+      "dest": "frontend/map.html"
+    },
+    {
+      "src": "/profile",
+      "dest": "frontend/profile.html"
+    },
+    {
+      "src": "/settings",
+      "dest": "frontend/settings.html"
+    },
+    {
+      "src": "/ai-pipeline",
+      "dest": "frontend/ai_pipeline_demo.html"
+    },
+    {
+      "src": "/",
+      "dest": "frontend/login.html"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "frontend/$1"
+    }
+  ]
+}
